@@ -805,3 +805,11 @@ html,body{max-width:100%;overflow-x:hidden}
   #adminApp .table th,#adminApp .table td {font-size:13px;padding:10px 12px;}
   #adminApp .order-kpis .kpi strong {font-size:19px;}
 }
+
+/* V7.2.54: small visible release indicator, including mobile header */
+.release-version{display:block;margin-top:4px;font-size:10px;font-weight:600;letter-spacing:0;line-height:1.3;color:#64748b;white-space:nowrap}
+.admin-release{display:inline-block;margin:0 0 0 4px;vertical-align:middle;font-size:11px}
+.customer-tracking-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 0}
+.customer-tracking-no{font-size:13px;color:#334155;overflow-wrap:anywhere}
+.customer-shipping-state{font-size:13px;margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.customer-tracking-list{margin-top:10px;border-top:1px solid #e5e7eb;padding-top:5px}

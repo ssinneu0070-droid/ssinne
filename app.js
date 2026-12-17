@@ -206,3 +206,9 @@ async function init(){
  await loadConfig(false);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadConfig(false)});window.addEventListener('focus',debounce(()=>loadConfig(false),500));
 }
 document.addEventListener('DOMContentLoaded',init);
+
+// 공통 버전 표시 (정적 HTML fallback도 같은 버전으로 갱신).
+document.addEventListener('DOMContentLoaded',()=>{
+  const v=(window.SSINNE_CONFIG||{}).APP_VERSION;
+  if(v)document.querySelectorAll('[data-app-version]').forEach(el=>el.textContent='V'+v);
+});
