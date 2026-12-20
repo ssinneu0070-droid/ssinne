@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff8fb">
-<title>루비라이브 주문서 V7.2.56</title>
-<link rel="stylesheet" href="styles.css?v=7.2.56">
+<title>루비라이브 주문서 V7.2.58</title>
+<link rel="stylesheet" href="styles.css?v=7.2.58">
 <style>.ssinne-depositor-field{display:flex;flex-direction:column;gap:6px;margin:10px 0;padding:12px;border:1px solid #e9d5ff;border-radius:10px}.ssinne-depositor-field.hidden{display:none}.ssinne-depositor-field small{color:#64748b;font-size:12px}</style></head>
 <body class="shop-body">
 <div class="shop-shell customer-order-shell">
   <header class="shop-header customer-shop-header">
     <button id="homeMenuBtn" class="header-round" type="button" aria-label="메뉴">☰</button>
     <button id="backBtn" class="header-back hidden" type="button">← 이전으로</button>
-    <a href="index.html" class="shop-logo shop-logo-centered">루비라이브 <span>♥</span><small>LIVE SHOPPING</small><span class="release-version" data-app-version>V7.2.56</span></a>
+    <a href="index.html" class="shop-logo shop-logo-centered">루비라이브 <span>♥</span><small>LIVE SHOPPING</small><span class="release-version" data-app-version>V7.2.58</span></a>
     <a href="customer.html" class="header-order-link" aria-label="주문조회"><span>⌕</span><small>주문조회</small></a>
   </header>
 
@@ -21,9 +21,9 @@
     <div class="home-order-guides" aria-label="루비라이브 주문 이용 안내">
       <article class="home-order-guide home-order-guide-featured">
         <h2><span class="home-guide-num">1</span> 라이브 주문 불러오기 활용 방법 <em>주문이 더 쉬워집니다!</em></h2>
-        <p>유튜브 라이브 댓글에 <strong>상품번호 + 칼라 + 사이즈 + 저요</strong>를 <strong>한 줄로</strong> 남겨주세요.</p>
-        <div class="home-comment-example">💬 댓글 예시 <strong>123 블랙 FREE 저요</strong></div>
-        <p class="home-guide-small">주문표현: 저요 · ㅈㅇ · 주문이요 · 주문요 · 주문 · ㅈㅁ</p>
+        <p>유튜브 라이브 댓글에 <strong>상품번호 + 칼라 + 사이즈</strong>를 <strong>한 줄로</strong> 남겨주세요.</p>
+        <div class="home-comment-example">💬 댓글 예시 <strong>123 블랙 FREE</strong></div>
+        <p class="home-guide-small">주문표현: 저요 · ㅈㅇ · 주문이요 · 주문요 · 주문 · ㅈㅁ · 주세요</p>
         <div class="home-guide-steps">닉네임 검색 → 주문상품 불러오기 → 상품 확인 → 주문서 제출</div>
       </article>
       <article class="home-order-guide">
@@ -42,11 +42,12 @@
     </div>
 
     <div class="home-choice-stack">
-      <button id="goLive" class="home-choice home-choice-live" type="button">
+      <button id="goLive" class="home-choice home-choice-live hidden" type="button">
         <span class="home-choice-icon">▣</span>
-        <span class="home-choice-copy"><b>라이브 주문 불러오기</b><small>라이브에서 예약한 내역을 불러와요</small></span>
+        <span class="home-choice-copy"><b>라이브 주문 불러오기</b><small>라이브에서 남긴 주문 댓글을 불러와요</small></span>
         <span class="home-choice-arrow">›</span>
       </button>
+      <div id="liveImportNotice" class="live-import-notice" role="status"><span id="liveImportNoticeText">불러오기 사용 여부 확인 중입니다. 직접 주문은 가능합니다.</span><button id="liveImportRefresh" type="button" class="btn mini ghost">상태 새로고침</button></div>
       <button id="goDirect" class="home-choice home-choice-direct" type="button">
         <span class="home-choice-icon">✎</span>
         <span class="home-choice-copy"><b>직접 주문서 작성</b><small>지금 바로 주문서를 작성해요</small></span>
@@ -65,6 +66,7 @@
 
   <!-- 라이브 주문 불러오기 -->
   <section id="liveScreen" class="screen hidden order-flow-screen">
+    <div id="liveImportPaused" class="live-pause-notice hidden" role="status"><b>댓글 주문 불러오기가 중지되었습니다.</b><p>이미 작성한 배송정보는 직접 주문서로 옮길 수 있어요. 상품은 직접 선택해주세요.</p><button id="livePauseDirect" type="button" class="btn primary w100">직접 주문서 작성으로 이동</button></div>
     <div class="flow-banner">
       <div class="flow-banner-icon">▣</div>
       <div><h1>라이브 주문 불러오기</h1><p>라이브 방송에서 예약한 상품을 불러와 주문서를 이어서 작성할 수 있어요.</p></div>
@@ -72,14 +74,14 @@
 
     <div class="live-comment-guide" aria-label="라이브 댓글 주문 작성 방법">
       <div class="live-comment-guide-title">💬 라이브 댓글 주문 방법</div>
-      <p>유튜브 방송 댓글에 <strong>상품번호 + 칼라 + 사이즈 + 주문표현</strong>을 <strong>한 줄로</strong> 남겨주세요.</p>
+      <p>유튜브 방송 댓글에 <strong>상품번호 + 칼라 + 사이즈</strong>을 <strong>한 줄로</strong> 남겨주세요.</p>
       <div class="live-comment-guide-examples">
-        <span>예시 ① <strong>123 블랙 FREE 저요</strong></span>
-        <span>예시 ② <strong>205 아이보리 L ㅈㅇ</strong></span>
-        <span>예시 ③ <strong>307 핑크 M 주문이요</strong></span>
+        <span>예시 ① <strong>123 블랙 FREE</strong></span>
+        <span>예시 ② <strong>205 아이보리</strong></span>
+        <span>예시 ③ <strong>307 저요</strong></span>
       </div>
-      <p class="live-comment-guide-keywords">주문표현: <strong>저요 · ㅈㅇ · 주문이요 · 주문요 · 주문 · ㅈㅁ</strong></p>
-      <p class="live-comment-guide-notice">※ 상품번호만 쓰거나 내용을 여러 줄로 나누면 주문이 인식되지 않을 수 있어요. 댓글을 남긴 뒤 아래에서 유튜브 닉네임으로 주문을 불러와 주세요.</p>
+      <p class="live-comment-guide-keywords">주문표현: <strong>저요 · ㅈㅇ · 주문이요 · 주문요 · 주문 · ㅈㅁ · 주세요</strong></p>
+      <p class="live-comment-guide-notice">※ 숫자만 쓰면 제외됩니다. 상품번호+칼라 또는 상품번호+저요도 가능해요. 같은 상품의 반복 댓글은 중복 제외됩니다. 취소는 상품번호+취소. 재고는 주문서 제출 시 확인합니다.</p>
     </div>
 
     <div class="order-section-card">
@@ -249,6 +251,6 @@
 <div id="busy" class="modal" role="status" aria-live="polite"><div class="modal-card complete order-wait"><div class="order-wait-icon">🛍️</div><div class="spinner"></div><h2 id="busyText">처리 중입니다...</h2><div id="submitProgress" class="submit-progress hidden"><div>✓ 주문정보 확인</div><div>◌ 상품·재고 확인 및 주문 저장 중</div><div class="submit-progress-tip">저장 결과가 확인되면 자동으로 완료 화면이 열립니다.<br>창을 닫거나 다시 누르지 말아주세요.</div></div><div class="sub">네트워크 상태에 따라 시간이 더 걸릴 수 있습니다.</div></div></div>
 <div id="toast" class="toast-message hidden"></div>
 <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
-<script src="config.js?v=7.2.56"></script>
-<script src="app.js?v=7.2.56"></script>
+<script src="config.js?v=7.2.58"></script>
+<script src="app.js?v=7.2.58"></script>
 </body></html>
