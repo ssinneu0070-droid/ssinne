@@ -814,8 +814,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .customer-shipping-state{font-size:13px;margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .customer-tracking-list{margin-top:10px;border-top:1px solid #e5e7eb;padding-top:5px}
 
-/* V7.2.58: keep sold-out comments visible without charging them. */
+/* V7.2.59: keep sold-out comments visible without charging them. */
 .live-unavailable-v757{background:#fff5f5;border-color:#f2c7ca;opacity:.9}.live-stock-note-v757{color:#b42337;font-weight:700;font-size:.82rem}.live-unavailable-v757 .item-main b{text-decoration:line-through;color:#777}
 
-/* V7.2.58 live import switch */
+/* V7.2.59 live import switch */
 .live-import-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:#f9f5f6;color:#61525a;font-size:13px;margin-bottom:4px}.live-import-notice .btn{flex-shrink:0}.live-pause-notice{padding:16px;margin:12px 0;border:1px solid #f0c1d1;border-radius:14px;background:#fff2f6;color:#873553}.live-pause-notice p{font-size:13px;margin:8px 0 12px}.live-import-notice.hidden,.live-pause-notice.hidden,#goLive.hidden{display:none!important}.live-import-control{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.live-import-control .btn[aria-pressed="true"]{box-shadow:0 0 0 2px #dd4b7c66}.live-import-control .hint{flex-basis:100%;margin:0}

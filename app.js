@@ -33,7 +33,7 @@ function updateLiveImportUIV758(){
 function applyLiveImportV758(enabled){
  const before=state.config.liveImportEnabled;
  state.config.liveImportEnabled=enabled;
- if(enabled!==true&&before!==enabled){state.liveNickSeq++;state.liveLoadSeq++;const box=$('#nickSuggestions');if(box)box.innerHTML='';}
+ if(enabled!==true&&before!==enabled){nickSuggestionCacheV759.clear();nickSuggestionJobsV759.clear();state.liveNickSeq++;state.liveLoadSeq++;const box=$('#nickSuggestions');if(box)box.innerHTML='';}
  updateLiveImportUIV758();
 }
 function handleLiveDisabledV758(e){
@@ -42,7 +42,7 @@ function handleLiveDisabledV758(e){
 }
 let configJobV758=null;
 async function loadConfig(showError=false,force=false){
- if(!force&&!showError&&state.configLoadedAt&&Date.now()-state.configLoadedAt<60000&&Object.keys(state.config||{}).length)return state.config;
+ if(!force&&state.configLoadedAt&&Date.now()-state.configLoadedAt<60000&&Object.keys(state.config||{}).length)return state.config;
  if(configJobV758)return configJobV758;
  const job=(async()=>{try{
    const r=await api('public_config',{},7000),previous=state.config.liveImportEnabled,next=r.liveImportEnabled;
@@ -89,15 +89,23 @@ async function lookupProduct(no,force=false){
  try{return await job}finally{if(state.productRequests[no]===job)delete state.productRequests[no]}
 }
 function sanitizeNickInput(el){const v=cleanNick(el.value);if(el.value!==v)el.value=v;return v}
+const nickSuggestionCacheV759=new Map(),nickSuggestionJobsV759=new Map();
+async function nickSuggestionsV759(q){
+ const key=q.toLocaleLowerCase().replace(/\s+/g,''),hit=nickSuggestionCacheV759.get(key);if(hit&&Date.now()-hit.at<10000)return hit.result;
+ if(nickSuggestionJobsV759.has(key))return nickSuggestionJobsV759.get(key);
+ const job=api('nickname_suggestions',{nickname:q},10000);nickSuggestionJobsV759.set(key,job);
+ try{const result=await job;if(liveImportAllowedV758()&&nickSuggestionJobsV759.get(key)===job){if(nickSuggestionCacheV759.size>=20)nickSuggestionCacheV759.delete(nickSuggestionCacheV759.keys().next().value);nickSuggestionCacheV759.set(key,{at:Date.now(),result});}return result;}finally{if(nickSuggestionJobsV759.get(key)===job)nickSuggestionJobsV759.delete(key);}
+}
 async function searchLiveNick(){
- if(!liveImportAllowedV758())return;
+ if(!liveImportAllowedV758()||state.liveLoading)return;
+ if(state.loadedNickname&&cleanNick($('#liveNick').value)===state.loadedNickname)return;
  const q=sanitizeNickInput($('#liveNick')),box=$('#nickSuggestions'),seq=++state.liveNickSeq;
  box.innerHTML='';state.selectedNickname='';
  if(q.length<2){setLiveHint('유튜브 댓글에 표시되는 닉네임을 입력해주세요.');return;}
  setLiveHint('닉네임을 찾고 있어요…');
  try{
-  const r=await api('nickname_suggestions',{nickname:q},10000);
-  if(seq!==state.liveNickSeq||sanitizeNickInput($('#liveNick'))!==q)return;
+  const r=await nickSuggestionsV759(q);
+  if(seq!==state.liveNickSeq||state.liveLoading||!liveImportAllowedV758()||sanitizeNickInput($('#liveNick'))!==q)return;
   const list=(r.suggestions||[]).slice(0,10),exact=list.find(n=>n.toLocaleLowerCase()===q.toLocaleLowerCase());
   if(exact)state.selectedNickname=exact;
   list.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='suggestion';b.textContent=n;b.onclick=()=>{state.liveNickSeq++;state.selectedNickname=n;$('#liveNick').value=n;box.innerHTML='';setLiveHint('닉네임을 선택했어요. 아래 버튼을 눌러 주문상품을 불러오세요.');};box.appendChild(b)});
@@ -116,7 +124,7 @@ async function loadLiveOrder(){
  const nickname=(state.selectedNickname&&state.selectedNickname.toLocaleLowerCase()===typed.toLocaleLowerCase()?state.selectedNickname:typed);
  if(!nickname){$('#liveNick').focus();return setLiveResult('먼저 유튜브 닉네임을 입력해주세요.','error');}
  if(state.liveLoading)return;
- state.liveLoading=true;const seq=++state.liveLoadSeq,btn=$('#liveLoad');btn.disabled=true;
+ state.liveLoading=true;state.liveNickSeq++;$('#nickSuggestions').innerHTML='';const seq=++state.liveLoadSeq,btn=$('#liveLoad');btn.disabled=true;
  $('#liveLoaded').classList.add('hidden');setLiveResult('주문하신 상품을 찾고 있어요. 잠시만 기다려주세요.');
  try{
   let r;
@@ -206,7 +214,7 @@ function selectShipping(mode,val){$('#'+mode+'ShippingType').value=val;$$(`[data
 function getItems(mode){return mode==='live'?getLiveCart():state.cart}
 function identity(mode){if(mode==='direct')return{nickname:cleanNick($('#directNick').value),receiver:$('#directReceiver').value.trim(),phone:$('#directPhone').value.trim()};return{nickname:cleanNick(state.selectedNickname||$('#liveNick2').value||$('#liveNick').value),receiver:$('#liveReceiver').value.trim(),phone:$('#livePhone2').value.trim()}}
 async function refreshContext(mode){const x=identity(mode),digits=x.phone.replace(/\D/g,''),seq=++state.ctxSeq[mode];if(!x.nickname||!x.receiver||digits.length<10){state.ctx[mode]=null;updateTotals(mode);return}try{const r=await api('customer_context',x,7000);if(seq!==state.ctxSeq[mode])return;state.ctx[mode]=r;updateTotals(mode)}catch(e){if(seq!==state.ctxSeq[mode])return;state.ctx[mode]=null;updateTotals(mode)}}
-const scheduleContext=debounce(mode=>refreshContext(mode),600);
+const scheduleContext=debounce(mode=>refreshContext(mode),900);
 function updateTotals(mode){if(mode==='live'&&!getLiveCart().length){['Subtotal','Shipping','Total'].forEach(k=>$('#live'+k).textContent=money(0));return;}const subtotal=getItems(mode).reduce((s,x)=>s+Number(x.price||0)*Number(x.qty||0),0),ctx=state.ctx[mode]||{},free=!!state.config.freeShippingEvent||!!ctx.freeShipping,threshold=Number(state.config.freeShippingThreshold||200000),basic=Number(state.config.shipping??4000),island=Number(state.config.islandShipping??7000),shipType=$('#'+mode+'ShippingType').value,prevSubtotal=Number(ctx.previousSubtotal||0),prevFees=Number(ctx.previousFees||0),islandSeen=!!ctx.islandSeen||shipType==='island',desired=free||prevSubtotal+subtotal>=threshold?0:(islandSeen?island:basic),rawAdj=desired-prevFees,ship=rawAdj<0?0:rawAdj,base=Math.max(0,subtotal+ship),rate=ctx.taxExcluded?0:Number(state.config.cardExtraRate??0.10),total=$('#'+mode+'Payment').value==='card'?Math.round(base*(1+rate)):base;$('#'+mode+'Subtotal').textContent=money(subtotal);$('#'+mode+'Shipping').textContent=rawAdj<0?'무료배송 · 기존 배송비 자동차감':(ship===0?'추가 배송비 없음':money(ship));$('#'+mode+'Total').textContent=money(total);const badge=$('#'+mode+'VipBadge');if(badge){badge.classList.toggle('hidden',!ctx.isVip);badge.textContent=ctx.isVip?'VIP 적용 · '+(ctx.freeShipping?'무료배송':'배송비 기본')+' · '+(ctx.taxExcluded?'카드 부가세 제외':'카드 부가세 적용'):''}}
 function valuesFor(mode){if(mode==='direct')return{orderSource:'직접입력',nickname:sanitizeNickInput($('#directNick')),receiver:$('#directReceiver').value.trim(),phone:$('#directPhone').value.trim(),zip:$('#directZip').value,address:$('#directAddress').value.trim(),detailAddress:$('#directDetail').value.trim(),memo:$('#directMemo').value.trim(),paymentMethod:$('#directPayment').value,depositorName:$('#directPayment').value==='bank'?$('#directDepositor').value.trim():'',shippingType:$('#directShippingType').value,items:state.cart};return{orderSource:'불러오기',nickname:cleanNick(state.loadedNickname||state.selectedNickname||$('#liveNick').value),receiver:$('#liveReceiver').value.trim(),phone:$('#livePhone2').value.trim(),zip:$('#liveZip').value,address:$('#liveAddress').value.trim(),detailAddress:$('#liveDetail').value.trim(),memo:$('#liveMemo').value.trim(),paymentMethod:$('#livePayment').value,depositorName:$('#livePayment').value==='bank'?$('#liveDepositor').value.trim():'',shippingType:$('#liveShippingType').value,broadcastId:state.liveBroadcastId||'',items:getLiveCart()}}
 async function submitCheckout(mode){
@@ -281,8 +289,8 @@ function confirmChangedShipping(mode,d){
 }
 async function refreshCurrentProduct(mode){const no=mode==='direct'?$('#directSearch').value:$('#liveManualSearch').value;if(!no)return toast('먼저 상품번호를 입력해주세요.');if(mode==='direct')return searchDirectProduct(true);return searchLiveManualProduct(true)}
 async function init(){
- updateLiveImportUIV758();$('#goLive').onclick=async()=>{await loadConfig(true,true);if(!liveImportAllowedV758())return toast(LIVE_OFF_V758);show('liveScreen');restoreShippingFields('live')};$('#goDirect').onclick=()=>{show('directScreen');loadConfig(false);restoreLocalShipping()};$('#backBtn').onclick=()=>{show('homeScreen');loadConfig(false,true)};const refresh=$('#liveImportRefresh');if(refresh)refresh.onclick=()=>loadConfig(true,true);
- $('#liveManualSearch').addEventListener('input',()=>{state.pendingPickIndex=-1;});$('#liveNick').addEventListener('input',()=>{if(state.liveLoading||state.loadedNickname&&cleanNick($('#liveNick').value)!==state.loadedNickname){state.loadedNickname='';state.selectedNickname='';state.reservations=[];state.pending=[];state.pendingPickIndex=-1;$('#liveLoaded').classList.add('hidden');state.liveLoadSeq++;}});$('#liveNick').addEventListener('input',debounce(searchLiveNick,650));$('#liveNick').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadLiveOrder()}});$('#liveNick').addEventListener('paste',()=>setTimeout(()=>sanitizeNickInput($('#liveNick')),0));$('#liveLoad').onclick=loadLiveOrder;const liveDirect=$('#liveDirectFallback');if(liveDirect)liveDirect.onclick=moveLiveToDirectV758;const pauseDirect=$('#livePauseDirect');if(pauseDirect)pauseDirect.onclick=moveLiveToDirectV758;$('#directNick').addEventListener('input',e=>sanitizeNickInput(e.target));$('#directNick').addEventListener('paste',()=>setTimeout(()=>sanitizeNickInput($('#directNick')),0));
+ updateLiveImportUIV758();$('#goLive').onclick=async()=>{await loadConfig(true,Date.now()-state.configLoadedAt>5000);if(!liveImportAllowedV758())return toast(LIVE_OFF_V758);show('liveScreen');restoreShippingFields('live')};$('#goDirect').onclick=()=>{show('directScreen');loadConfig(false);restoreLocalShipping()};$('#backBtn').onclick=()=>{show('homeScreen');loadConfig(false,true)};const refresh=$('#liveImportRefresh');if(refresh)refresh.onclick=()=>loadConfig(true,true);
+ $('#liveManualSearch').addEventListener('input',()=>{state.pendingPickIndex=-1;});$('#liveNick').addEventListener('input',()=>{if(state.liveLoading||state.loadedNickname&&cleanNick($('#liveNick').value)!==state.loadedNickname){state.loadedNickname='';state.selectedNickname='';state.reservations=[];state.pending=[];state.pendingPickIndex=-1;$('#liveLoaded').classList.add('hidden');state.liveLoadSeq++;}});$('#liveNick').addEventListener('input',debounce(searchLiveNick,1000));$('#liveNick').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadLiveOrder()}});$('#liveNick').addEventListener('paste',()=>setTimeout(()=>sanitizeNickInput($('#liveNick')),0));$('#liveLoad').onclick=loadLiveOrder;const liveDirect=$('#liveDirectFallback');if(liveDirect)liveDirect.onclick=moveLiveToDirectV758;const pauseDirect=$('#livePauseDirect');if(pauseDirect)pauseDirect.onclick=moveLiveToDirectV758;$('#directNick').addEventListener('input',e=>sanitizeNickInput(e.target));$('#directNick').addEventListener('paste',()=>setTimeout(()=>sanitizeNickInput($('#directNick')),0));
  $('#directSearch').addEventListener('input',e=>e.target.value=productCode(e.target.value));$('#directSearchBtn').onclick=()=>searchDirectProduct(false);$('#directSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchDirectProduct(false)}});$('#directCatalogRefresh').onclick=()=>refreshCurrentProduct('direct');$('#liveCatalogRefresh').onclick=()=>refreshCurrentProduct('live');$('#liveCatalogRefresh2').onclick=()=>refreshCurrentProduct('live');
  $('#directColor').onchange=()=>refreshPickerSizes('direct',$('#directSearch').value);$('#directSize').onchange=()=>updatePickerSelection('direct',$('#directSearch').value);$('#directMinus').onclick=()=>{state.pickQty=Math.max(1,state.pickQty-1);$('#directQtyPick').textContent=state.pickQty};$('#directPlus').onclick=()=>{const m=Math.max(1,Number(state.pickedProduct?.stock||1));state.pickQty=Math.min(m,state.pickQty+1);$('#directQtyPick').textContent=state.pickQty};$('#directAdd').onclick=addPickedProduct;
  $('#liveManualSearch').addEventListener('input',e=>e.target.value=productCode(e.target.value));$('#liveManualSearchBtn').onclick=()=>searchLiveManualProduct(false);$('#liveManualSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchLiveManualProduct(false)}});$('#liveManualColor').onchange=()=>refreshPickerSizes('liveManual',$('#liveManualSearch').value);$('#liveManualSize').onchange=()=>updatePickerSelection('liveManual',$('#liveManualSearch').value);$('#liveManualMinus').onclick=()=>{state.livePickQty=Math.max(1,state.livePickQty-1);$('#liveManualQty').textContent=state.livePickQty};$('#liveManualPlus').onclick=()=>{const m=Math.max(1,Number(state.livePicked?.stock||1));state.livePickQty=Math.min(m,state.livePickQty+1);$('#liveManualQty').textContent=state.livePickQty};$('#liveManualAdd').onclick=addLivePicked;

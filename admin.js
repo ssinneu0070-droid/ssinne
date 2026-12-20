@@ -260,7 +260,7 @@ async function refreshLiveTriggerStatus(){
  try{const r=await api('admin_live_trigger_status');if(seq!==liveImportStatusSeqV758)return;
   renderLiveImportAdminV758(r);
   const el=$('#sLiveTriggerStatus');if(el){el.textContent=r.enabled?'자동수집 트리거 설치됨':'자동수집 트리거 없음';el.className='pill '+(r.enabled?'green':'gray')}
-  const box=$('#sLiveStats'),s=r.stats||{};if(box)box.textContent='방송 '+(r.active?'연결됨':'미연결')+' · 마지막 수집: '+(s.lastSuccess||'없음')+' · 신규 '+(s.accepted||0)+' · 중복 '+(s.duplicate||0)+' · 취소 '+(s.cancelled||0)+' · 확인 필요 '+(s.review||0)+' · 인식실패 '+(s.rejected||0)+' (상품번호 '+(s.unknownProduct||0)+' / 옵션 '+(s.optionMismatch||0)+')'+(s.error?' · 최근 오류: '+s.error:'');
+  const box=$('#sLiveStats'),s=r.stats||{},perf=s.lastPerf,detail=(r.active?'방송 중 전체 댓글 정리 보류':r.liveImportEnabled===false?'OFF · 댓글 정리 보류 (종료 후 대기 작업 제외)':'방송 종료 후 정리 가능')+(r.summaryPending?' · 정리 대기':'')+(perf?' · 최근 수집 '+(Number(perf.ms||0)/1000).toFixed(2)+'초 / 댓글 시트 읽기 '+Number(perf.liveReadCells||0).toLocaleString('ko-KR')+'셀':'');const livePerf=$('#liveImportPerf');if(livePerf)livePerf.textContent=detail;if(box)box.textContent=detail+' · '+'방송 '+(r.active?'연결됨':'미연결')+' · 마지막 수집: '+(s.lastSuccess||'없음')+' · 신규 '+(s.accepted||0)+' · 중복 '+(s.duplicate||0)+' · 취소 '+(s.cancelled||0)+' · 확인 필요 '+(s.review||0)+' · 인식실패 '+(s.rejected||0)+' (상품번호 '+(s.unknownProduct||0)+' / 옵션 '+(s.optionMismatch||0)+')'+(s.error?' · 최근 오류: '+s.error:'');
  }catch(e){if(seq!==liveImportStatusSeqV758)return;renderLiveImportAdminV758(null);const el=$('#sLiveTriggerStatus');if(el)el.textContent='확인 실패';}
 }
 async function setLiveTrigger(enabled){
